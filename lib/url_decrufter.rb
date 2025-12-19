@@ -40,7 +40,11 @@ module UrlDecrufter
     end
 
     def domain
-      @uri.host
+      @uri.host.downcase
+    end
+
+    def domain_or_subdomain_of?(to_match)
+      domain == to_match || domain.end_with?(".#{to_match}")
     end
   end
 
