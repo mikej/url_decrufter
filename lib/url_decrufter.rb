@@ -40,7 +40,11 @@ module UrlDecrufter
     end
 
     def domain
-      @uri.host
+      @uri.host.downcase
+    end
+
+    def domain_or_subdomain_of?(to_match)
+      domain == to_match || domain.end_with?(".#{to_match}")
     end
   end
 
@@ -93,7 +97,19 @@ module UrlDecrufter
     end
   end
 
-  FILTERS = [GoogleAnalytics, GUCE, MagicHighlighter, OpenSubstack, LinkedIn]
+  class Wikipedia < UrlFilter
+    def filtered_params
+      params.reject do |name, _|
+        name == "wprov"
+      end
+    end
+
+    def filter_applies?
+      domain_or_subdomain_of? "wikipedia.org"
+    end
+  end
+
+  FILTERS = [GoogleAnalytics, GUCE, MagicHighlighter, OpenSubstack, LinkedIn, Wikipedia]
 
   def self.decruft(url)
     uri = URI(url)
