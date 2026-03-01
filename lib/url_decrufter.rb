@@ -109,7 +109,19 @@ module UrlDecrufter
     end
   end
 
-  FILTERS = [GoogleAnalytics, GUCE, MagicHighlighter, OpenSubstack, LinkedIn, Wikipedia]
+  class Spotify < UrlFilter
+    def filtered_params
+      params.reject do |name, _|
+        name == "si"
+      end
+    end
+
+    def filter_applies?
+      domain == "open.spotify.com"
+    end
+  end
+
+  FILTERS = [GoogleAnalytics, GUCE, MagicHighlighter, OpenSubstack, LinkedIn, Wikipedia, Spotify]
 
   def self.decruft(url)
     uri = URI(url)
