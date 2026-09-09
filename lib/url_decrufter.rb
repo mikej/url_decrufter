@@ -64,6 +64,14 @@ module UrlDecrufter
     end
   end
 
+  class TwitterTracking < UrlFilter
+    def filtered_params
+      params.reject do |name, _|
+        name == "twclid"
+      end
+    end
+  end
+
   # Filter to strip the `cmdf` query param used by The Magic Highlighter (Safari extension)
   class MagicHighlighter < UrlFilter
     def filtered_params
@@ -121,7 +129,8 @@ module UrlDecrufter
     end
   end
 
-  FILTERS = [GoogleAnalytics, GUCE, MagicHighlighter, OpenSubstack, LinkedIn, Wikipedia, Spotify]
+  FILTERS = [GoogleAnalytics, GUCE, TwitterTracking, MagicHighlighter, OpenSubstack,
+             LinkedIn, Wikipedia, Spotify]
 
   def self.decruft(url)
     uri = URI(url)
