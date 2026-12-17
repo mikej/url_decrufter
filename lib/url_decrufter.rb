@@ -132,11 +132,16 @@ module UrlDecrufter
   FILTERS = [GoogleAnalytics, GUCE, TwitterTracking, MagicHighlighter, OpenSubstack,
              LinkedIn, Wikipedia, Spotify]
 
+  # Returns url unchanged if it isn't a web address with a host, e.g. "MyString" or
+  # "not a url", since the filters need a host to decide whether they apply.
   def self.decruft(url)
     uri = URI(url)
+    return url if uri.host.nil?
 
     result = FILTERS.reduce(uri) { |uri, filter_class| filter_class.new(uri).filter }
 
     url.is_a?(String) ? result.to_s : result
+  rescue URI::InvalidURIError
+    url
   end
 end
